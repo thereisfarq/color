@@ -501,6 +501,41 @@
     copyRow(text, "all colors");
   });
 
+  function portablePalette() {
+    let entries = currentColors();
+    if (state.harmony === "all") {
+      const { base, groups } = computeAllGroups();
+      entries = [base, ...groups.flatMap(group => group.colors)];
+    }
+    const unique = new Map();
+    entries.forEach(color => {
+      const hex = "#" + color.hex.toUpperCase();
+      if (!unique.has(hex)) unique.set(hex, { name: (color.name || color.label).slice(0, 32), hex });
+    });
+    return { version: 1, colors: [...unique.values()] };
+  }
+
+  document.getElementById("pairingsCopyCss").addEventListener("click", () => {
+    const lines = portablePalette().colors.map(({ name, hex }, index) => {
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "color";
+      return `  --palette-${index + 1}-${slug}: ${hex};`;
+    });
+    copyRow([":root {", ...lines, "}"].join("\n"), "CSS variables");
+  });
+  document.getElementById("pairingsSavePalette").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(portablePalette(), null, 2) + "\n"], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "farq-palette.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  });
+  document.getElementById("pairingsSendToStamp").addEventListener("click", () => {
+    const url = new URL("../stamp/", location.href);
+    url.hash = "palette=" + encodeURIComponent(JSON.stringify(portablePalette()));
+    location.assign(url);
+  });
+
   shareLinkBtn.addEventListener("click", () => {
     syncUrl();
     copyRow(location.href, "link");
