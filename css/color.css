@@ -1433,3 +1433,13 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
 .manual-breakdown__chunk--r { color: var(--accent); background: #e5c7ca1f; }
 .manual-breakdown__row--r { border-left-color: var(--accent); }
 .pairings-contrast__chip { border-color: var(--border); }
+
+.pairings-roles { width: 100%; display: grid; gap: .65rem; }
+.pairings-roles h2, .pairings-roles p { margin: 0; }
+.pairings-roles h2 { font-size: 1rem; }
+.pairings-role-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.pairings-role-controls label { display: grid; flex: 1 1 9rem; gap: .3rem; }
+.pairings-role-controls select { padding: .5rem; border-radius: .35rem; font: inherit; }
+.pairings-role-preview { display: flex; align-items: baseline; gap: .65rem; padding: 1rem; border-radius: .5rem; }
+.pairings-role-accent { flex: none; width: .75rem; height: .75rem; border-radius: 50%; }
+.pairings-roles > p, .pairings-roles output { font-size: .8rem; }

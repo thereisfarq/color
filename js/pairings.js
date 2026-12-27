@@ -122,6 +122,7 @@
       const params = new URLSearchParams(location.search);
       params.set("c", ColorEngine.rgbToHex(state.rgb));
       params.set("h", state.harmony);
+      for (const [role, hex] of Object.entries(roleValues)) params.set(role, hex);
       const url = `${location.pathname}?${params.toString()}${location.hash || ""}`;
       history.replaceState(null, "", url);
     } catch {
@@ -239,6 +240,7 @@
       if (wheelNote) wheelNote.hidden = false;
       renderBentoAll(base, groups);
       renderContrast([base, ...groups.map((g) => g.colors[0])]);
+      renderRoles();
       return;
     }
 
@@ -249,16 +251,17 @@
     if (wheelNote) wheelNote.hidden = state.harmony !== "monochromatic";
     renderBento(colors);
     renderContrast(colors);
+    renderRoles();
   }
 
   function copyRow(text, label) {
-    const done = () => showFeedback(`Copied ${label}`);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(done);
-    } else {
-      done();
+    if (!navigator.clipboard?.writeText) {
+      showFeedback("Clipboard unavailable. Select and copy the values manually.");
+      return;
     }
-    sounds.playGrab();
+    navigator.clipboard.writeText(text)
+      .then(() => { showFeedback(`Copied ${label}`); sounds.playGrab(); })
+      .catch(() => showFeedback("Clipboard blocked. Check browser permissions and try again."));
   }
 
   function bestTextColor(rgb) {
@@ -501,7 +504,51 @@
     copyRow(text, "all colors");
   });
 
-  function portablePalette() {
+  const roleControls = {
+    background: document.getElementById("paletteBackground"),
+    text: document.getElementById("paletteText"),
+    accent: document.getElementById("paletteAccent"),
+  };
+  const roleValues = readRoleValues();
+
+  function readRoleValues() {
+    const params = new URLSearchParams(location.search);
+    return Object.fromEntries(Object.keys(roleControls).map(role => [
+      role, (params.get(role) || "").toUpperCase(),
+    ]));
+  }
+
+  function renderRoles() {
+    const colors = paletteColors();
+    const base = colors[0]?.hex;
+    const defaults = { background: base, text: base ? bestTextColor(ColorEngine.hexToRgb(base)).toUpperCase() : "#000000", accent: colors[1]?.hex || base };
+    const candidates = new Map(colors.map(color => [color.hex, color.name]));
+    if (!candidates.has("#000000")) candidates.set("#000000", "Black");
+    if (!candidates.has("#FFFFFF")) candidates.set("#FFFFFF", "White");
+    for (const [role, control] of Object.entries(roleControls)) {
+      const previous = roleValues[role];
+      control.replaceChildren(...[...candidates].map(([hex, name]) => new Option(`${name} · ${hex}`, hex)));
+      control.value = candidates.has(previous) ? previous : defaults[role];
+      roleValues[role] = control.value;
+    }
+    const specimen = document.getElementById("paletteRolePreview");
+    specimen.style.background = roleValues.background;
+    specimen.style.color = roleValues.text;
+    document.getElementById("paletteAccentSample").style.background = roleValues.accent;
+    const ratio = ColorEngine.contrastRatio(ColorEngine.hexToRgb(roleValues.text), ColorEngine.hexToRgb(roleValues.background));
+    const tier = ColorEngine.contrastTier(ratio);
+    document.getElementById("paletteRoleContrast").textContent = `Text on background · ${ratio.toFixed(2)}:1 · ${tier}`;
+  }
+
+  for (const [role, control] of Object.entries(roleControls)) {
+    control.addEventListener("change", () => {
+      roleValues[role] = control.value;
+      renderRoles();
+      syncUrl();
+    });
+  }
+
+  function paletteColors() {
     let entries = currentColors();
     if (state.harmony === "all") {
       const { base, groups } = computeAllGroups();
@@ -512,7 +559,11 @@
       const hex = "#" + color.hex.toUpperCase();
       if (!unique.has(hex)) unique.set(hex, { name: (color.name || color.label).slice(0, 32), hex });
     });
-    return { version: 1, colors: [...unique.values()] };
+    return [...unique.values()];
+  }
+
+  function portablePalette() {
+    return { version: 1, colors: paletteColors(), roles: { ...roleValues } };
   }
 
   document.getElementById("pairingsCopyCss").addEventListener("click", () => {
@@ -520,7 +571,8 @@
       const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "color";
       return `  --palette-${index + 1}-${slug}: ${hex};`;
     });
-    copyRow([":root {", ...lines, "}"].join("\n"), "CSS variables");
+    const roles = Object.entries(roleValues).map(([role, hex]) => `  --palette-${role}: ${hex};`);
+    copyRow([":root {", ...roles, ...lines, "}"].join("\n"), "CSS variables");
   });
   document.getElementById("pairingsSavePalette").addEventListener("click", () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(portablePalette(), null, 2) + "\n"], { type: "application/json" }));
@@ -575,7 +627,7 @@
     root.hidden = false;
     if (initial && initial.rgb) setBase(initial.rgb, { pushToRecent: false });
     if (initial && initial.harmony) setHarmony(initial.harmony);
-    if (!initial) render();
+    if (!initial?.rgb && !initial?.harmony) render();
     wheelController.refreshLayout();
   }
 
@@ -594,7 +646,6 @@
   syncInputsFromRGB(state.rgb);
   applyLiveOutline(state.rgb);
   renderRecent();
-  render();
 
   // If the page was opened from a shared Pairings link (?c=&h=), jump
   // straight into the view with that palette instead of the landing page.
@@ -607,5 +658,7 @@
       btn.setAttribute("aria-selected", String(active));
     });
     enter({ rgb: urlState.rgb, harmony: null });
+  } else {
+    render();
   }
 })();

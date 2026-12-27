@@ -17,7 +17,7 @@
 </head>
   <body>
     <div id="homeView" class="app-shell landing page-enter">
-      <a class="farq-outpost farq-outpost--landing" href="https://thereisfarq.github.io/#tools" aria-label="All tools at Farq Outpost"><span>Farq Outpost | All Tools</span><span class="outpost-arrow" aria-hidden="true">↗</span></a>
+      <a class="farq-outpost farq-outpost--landing" href="https://www.thereisfarq.in/outpost/#tools" aria-label="Back to The Desk"><span>Back to The Desk</span><span class="outpost-arrow" aria-hidden="true">↗</span></a>
       <button type="button" class="landing__share-trigger" id="shareTriggerBtn" aria-label="Share to Instagram Story">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="18" cy="5" r="3" />
@@ -74,7 +74,7 @@
     <div id="gameView" class="app-shell" hidden>
       <header class="app-header">
         <div class="app-header__left">
-          <a class="farq-outpost" href="https://thereisfarq.github.io/#tools" aria-label="All tools at Farq Outpost"><span>Farq Outpost | All Tools</span><span class="outpost-arrow" aria-hidden="true">↗</span></a>
+          <a class="farq-outpost" href="https://www.thereisfarq.in/outpost/#tools" aria-label="Back to The Desk"><span>Back to The Desk</span><span class="outpost-arrow" aria-hidden="true">↗</span></a>
           <button type="button" class="back-link" id="backToHomeBtn" aria-label="Back to home">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="19" y1="12" x2="5" y2="12" />
@@ -206,7 +206,7 @@
           </button>
         </div>
         <h1 class="pairings-header__title">Color Pairings</h1>
-        <a class="farq-outpost" href="https://thereisfarq.github.io/#tools" aria-label="All tools at Farq Outpost"><span>All Tools</span><span class="outpost-arrow" aria-hidden="true">↗</span></a>
+        <a class="farq-outpost" href="https://www.thereisfarq.in/outpost/#tools" aria-label="Back to The Desk"><span>Back to The Desk</span><span class="outpost-arrow" aria-hidden="true">↗</span></a>
       </header>
 
       <main class="pairings" id="pairings">
@@ -271,6 +271,20 @@
 
         <section class="pairings-bento" id="pairingsBento" aria-label="Palette details"></section>
 
+        <section class="pairings-roles" aria-labelledby="pairingsRolesTitle">
+          <h2 id="pairingsRolesTitle">Test colours in use</h2>
+          <div class="pairings-role-controls">
+            <label>Background <select id="paletteBackground"></select></label>
+            <label>Text <select id="paletteText"></select></label>
+            <label>Accent <select id="paletteAccent"></select></label>
+          </div>
+          <div class="pairings-role-preview" id="paletteRolePreview">
+            <span class="pairings-role-accent" id="paletteAccentSample" aria-hidden="true"></span>
+            <p><strong>Brand specimen</strong><br>Use this pairing for everyday copy.</p>
+          </div>
+          <output id="paletteRoleContrast" aria-live="polite"></output>
+          <p>CMYK values are estimates. Use your printer’s ICC profile for production.</p>
+        </section>
         <section class="pairings-contrast" id="pairingsContrast" aria-label="Contrast pairs" hidden>
           <span class="pairings-contrast__title">Contrast</span>
           <div class="pairings-contrast__list" id="pairingsContrastList"></div>
